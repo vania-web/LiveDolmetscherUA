@@ -40,6 +40,7 @@ struct TranscriptView: View {
 
 struct TranscriptRow: View {
     let entry: TranscriptEntry
+    @State private var bigText: BigText?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -48,7 +49,16 @@ struct TranscriptRow: View {
                 tag: entry.direction.targetTag, text: entry.translation, font: .title2.weight(.semibold),
                 color: entry.direction.isReply ? Theme.accent : .white
             )
+            if entry.direction.isReply, !entry.translation.isEmpty {
+                Button(Strings.showBig, systemImage: "textformat.size") {
+                    bigText = BigText(text: entry.translation)
+                }
+                .font(.footnote.weight(.semibold))
+                .buttonStyle(.bordered)
+                .padding(.leading, 30)
+            }
         }
+        .fullScreenCover(item: $bigText) { BigTextView(text: $0.text) }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contextMenu {
             Button {

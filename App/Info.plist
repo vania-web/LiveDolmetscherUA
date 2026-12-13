@@ -28,6 +28,8 @@
     <false/>
     <key>LSRequiresIPhoneOS</key>
     <true/>
+    <key>NSCameraUsageDescription</key>
+    <string>Камера потрібна, щоб сфотографувати лист і перекласти його на iPhone. Знімки не зберігаються.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Мікрофон потрібен, щоб чути співрозмовника та вашу відповідь і одразу їх перекладати.</string>
     <key>NSSpeechRecognitionUsageDescription</key>

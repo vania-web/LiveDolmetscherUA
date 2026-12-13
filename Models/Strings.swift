@@ -7,6 +7,23 @@ enum Strings {
     static let tabHistory = "Історія"
     static let tabSettings = "Налаштування"
 
+    // MARK: Typed reply and big text
+    static let typedTitle = "Відповідь текстом"
+    static let typedPlaceholder = "Напишіть українською"
+    static let translateAction = "Перекласти"
+    static let speakAloud = "Озвучити"
+    static let showBig = "Показати великим"
+
+    // MARK: Letters
+    static let tabLetter = "Лист"
+    static let letterLanguage = "Мова листа"
+    static let scanLetter = "Сфотографувати лист"
+    static let choosePhoto = "Вибрати з Фото"
+    static let letterFooter = "Лист читається й перекладається на iPhone, знімки не зберігаються. Потрібні мовні пакети з «Налаштувань». Дати, суми й терміни звіряйте з оригіналом."
+    static let letterWorking = "Читаю й перекладаю…"
+    static let letterNoText = "Не вдалося прочитати текст. Сфотографуйте ближче, рівно й при доброму світлі."
+    static let clearLetter = "Очистити"
+
     // MARK: AirPods status
     static let airPodsConnected = "AirPods підключено"
     static let headphonesConnected = "Навушники підключено"

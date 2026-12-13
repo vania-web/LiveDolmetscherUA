@@ -13,6 +13,8 @@ Dolmetscher UA перекладає розмову з німецької чи а
 
 **Переклад** виконує Apple Translation на iPhone після завантаження мовних пакетів.
 
+**Фото листів.** Текст читається на iPhone засобами Apple. Знімки й тексти листів застосунок не зберігає.
+
 **Історія розмов** (тексти, без звуку) зберігається на вашому iPhone і може потрапити в його резервну копію.
 Її можна видалити у вкладці «Історія» або разом із застосунком.
 
@@ -39,6 +41,9 @@ Ukrainian reply), the audio is sent to Apple's servers under
 [Apple's privacy policy](https://www.apple.com/legal/privacy/).
 
 **Translation** is done by Apple Translation on the iPhone once the language packs are downloaded.
+
+**Photos of letters.** The text is read on the iPhone by Apple's frameworks. The app does not save the
+images or the texts of letters.
 
 **Conversation history** (text, no audio) is stored on your iPhone and may be included in its backup.
 Delete it in the History tab or by deleting the app.

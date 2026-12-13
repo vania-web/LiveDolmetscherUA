@@ -80,6 +80,17 @@ final class AudioFormatTests: XCTestCase {
 }
 
 final class TranscriptTests: XCTestCase {
+    func testLetterLinesAreJoinedIntoParagraphs() {
+        func line(_ text: String, _ y: Double) -> DocumentTextRecognizer.Line {
+            DocumentTextRecognizer.Line(text: text, box: CGRect(x: 0.1, y: y, width: 0.8, height: 0.02))
+        }
+        let lines = [line("Ihr Aufent-", 0.900), line("haltstitel läuft", 0.875), line("Mit Grüßen", 0.800)]
+
+        XCTAssertEqual(
+            DocumentTextRecognizer.paragraphs(from: lines), ["Ihr Aufenthaltstitel läuft", "Mit Grüßen"]
+        )
+    }
+
     func testDirectionTagsFollowLanguage() {
         XCTAssertEqual(TranslationDirection.listening(.english).sourceTag, "EN")
         XCTAssertEqual(TranslationDirection.listening(.german).sourceTag, "DE")

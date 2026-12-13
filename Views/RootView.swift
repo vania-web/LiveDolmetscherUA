@@ -12,6 +12,8 @@ struct RootView: View {
         TabView {
             MainView()
                 .tabItem { Label(Strings.tabTranslate, systemImage: "waveform") }
+            LetterView()
+                .tabItem { Label(Strings.tabLetter, systemImage: "doc.text.viewfinder") }
             HistoryView()
                 .tabItem { Label(Strings.tabHistory, systemImage: "clock") }
             SettingsView()

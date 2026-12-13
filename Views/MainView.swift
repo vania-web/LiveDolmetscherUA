@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MainView: View {
     @EnvironmentObject private var model: InterpreterViewModel
+    @State private var showsTypedReply = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -14,12 +15,28 @@ struct MainView: View {
                 .frame(height: 64)
                 .cardStyle()
             TranscriptView(entries: model.entries)
-            ReplyButton()
+            HStack(spacing: 10) {
+                ReplyButton()
+                typedReplyButton
+            }
             primaryButton
         }
+        .sheet(isPresented: $showsTypedReply) { TypedReplyView() }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(Theme.background.ignoresSafeArea())
+    }
+
+    private var typedReplyButton: some View {
+        Button {
+            showsTypedReply = true
+        } label: {
+            Image(systemName: "keyboard")
+                .font(.title3)
+                .frame(width: 60, height: 60)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .accessibilityLabel(Strings.typedTitle)
     }
 
     private var primaryButton: some View {

@@ -56,6 +56,7 @@ final class InterpreterViewModel: ObservableObject {
     private var heldAudio: [AVAudioPCMBuffer] = []
     private let replyBuffers = Locked<(buffers: [AVAudioPCMBuffer], seconds: Double)>(([], 0))
     private var replyTimeout: Task<Void, Never>?
+    private let replyRenderer = SpeechRenderer()
     private var cancellables = Set<AnyCancellable>()
 
     init() {
@@ -255,6 +256,72 @@ final class InterpreterViewModel: ObservableObject {
             heldAudio.forEach(audio.playback.enqueue)
         }
         heldAudio.removeAll()
+    }
+
+    // MARK: - Typed reply
+
+    /// Adds a typed reply to the running conversation.
+    func record(typed ukrainian: String, translation: String) {
+        guard isRunning else { return }
+        let id = UUID().uuidString
+        let direction = TranslationDirection.reply(settings.language)
+        assembler.updateSource(id: id, direction: direction, text: ukrainian, append: false)
+        assembler.updateTranslation(id: id, direction: direction, text: translation, append: false)
+        saveSession()
+    }
+
+    /// Speaks an already translated reply through the iPhone speaker, with or without a session.
+    func speak(reply text: String) {
+        switch phase {
+        case .listening, .paused:
+            phaseBeforeReply = phase
+            engine?.finishCurrentPhrase()
+            audio.playback.flush()
+            audio.setCaptureHandler(nil)
+            connection.isRouteOverridden = true
+            phase = .replyProcessing
+            do {
+                try audio.activate(.replySpeaker)
+            } catch {
+                present(error)
+                restoreListening()
+                return
+            }
+            Task { [weak self] in
+                await self?.renderReply(text)
+                self?.finishReplyPlayback()
+            }
+        case .idle:
+            do {
+                try audio.activate(.replySpeaker)
+            } catch {
+                present(error)
+                return
+            }
+            Task { [weak self] in
+                await self?.renderReply(text)
+                await self?.audio.playback.waitUntilDrained()
+                // Listening may have started meanwhile; then the audio session is in use.
+                if self?.phase == .idle { self?.audio.deactivate() }
+            }
+        default:
+            break
+        }
+    }
+
+    private func renderReply(_ text: String) async {
+        do {
+            try await replyRenderer.render(text, language: settings.language.localeIdentifier) { [weak self] buffer in
+                guard let self, self.phase == .idle || self.phase == .replyProcessing else { return }
+                self.audio.playback.enqueue(buffer)
+            }
+            // Let the last buffers reach the queue before anyone waits for it to drain.
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                DispatchQueue.main.async { continuation.resume() }
+            }
+        } catch {
+            present(error)
+        }
     }
 
     // MARK: - App lifecycle
