@@ -16,12 +16,6 @@
     <array>
         <string>uk</string>
     </array>
-    <key>BGTaskSchedulerPermittedIdentifiers</key>
-    <array>
-        <string>$(PRODUCT_BUNDLE_IDENTIFIER).refresh</string>
-    </array>
-    <key>NSSupportsLiveActivities</key>
-    <true/>
     <key>CFBundleName</key>
     <string>$(PRODUCT_NAME)</string>
     <key>CFBundlePackageType</key>

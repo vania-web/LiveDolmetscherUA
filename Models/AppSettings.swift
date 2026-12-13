@@ -1,6 +1,13 @@
 import Combine
 import Foundation
 
+/// What this build offers. The free App Store version translates with Apple's frameworks only:
+/// the OpenAI engine needs the user's own API key and, for App Review, an explicit consent screen.
+/// Before turning it on again, restore the audio entry in PrivacyInfo.xcprivacy and update PRIVACY.md.
+enum AppFeatures {
+    static let cloudTranslation = false
+}
+
 enum EngineKind: String, CaseIterable, Identifiable, Codable {
     case realtime
     case offline
@@ -92,7 +99,8 @@ final class AppSettings: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        engine = defaults.string(forKey: Key.engine).flatMap(EngineKind.init(rawValue:)) ?? .realtime
+        let storedEngine = defaults.string(forKey: Key.engine).flatMap(EngineKind.init(rawValue:)) ?? .realtime
+        engine = AppFeatures.cloudTranslation ? storedEngine : .offline
         micMode = defaults.string(forKey: Key.micMode).flatMap(MicMode.init(rawValue:)) ?? .table
         context = defaults.string(forKey: Key.context).flatMap(ContextHint.init(rawValue:)) ?? .general
         let storedSpeed = defaults.object(forKey: Key.speed) as? Double ?? 1.0

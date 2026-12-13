@@ -53,7 +53,9 @@ enum Strings {
     static let engineRealtime = "AI Realtime (OpenAI)"
     static let engineOffline = "Офлайн (на пристрої)"
     static let engineFooter = "У режимі AI Realtime звук надсилається на сервери OpenAI. Офлайн-переклад потребує iOS 18 та завантажених мовних пакетів. Вашу українську відповідь iPhone може розпізнавати на серверах Apple."
-    static let autoFallback = "Переходити в офлайн без зв'язку"
+    static let packagesSection = "Мовні пакети"
+    static let packagesFooter = "Переклад виконується на iPhone, для цього один раз завантажте мовні пакети. Якщо потрібно, iPhone розпізнає мовлення, зокрема вашу українську відповідь, на серверах Apple."
+    static let autoFallback ="Переходити в офлайн без зв'язку"
     static let prepareOffline = "Завантажити мовні пакети"
     static let preparingOffline = "Завантаження пакетів…"
     static let offlineReady = "Мовні пакети готові"
@@ -77,7 +79,7 @@ enum Strings {
     static let micFooter = "Мікрофон iPhone дає найкращу якість: спрямуйте телефон на співрозмовника. Мікрофон AirPods зручний, коли телефон глибоко в кишені."
     static let speed = "Швидкість українського голосу"
     static let contextSection = "Тема розмови"
-    static let restartNote = "Зміни двигуна, мікрофона й теми застосуються після перезапуску перекладу."
+    static let restartNote = "Зміни застосуються після перезапуску перекладу."
 
     // MARK: History
     static let search = "Пошук"
@@ -91,7 +93,8 @@ enum Strings {
         ("iphone.radiowaves.left.and.right", "Спрямуйте iPhone", "Покладіть телефон на стіл ближче до співрозмовника."),
         ("mic.badge.plus", "Відповідайте голосом", "Утримуйте «Відповісти німецькою», і iPhone вимовить відповідь уголос."),
         ("lock.shield", "Поважайте приватність",
-         "Попередьте співрозмовника, що розмову перекладає застосунок. В онлайн-режимі звук обробляє OpenAI.")
+         "Попередьте співрозмовника, що розмову перекладає застосунок."
+            + (AppFeatures.cloudTranslation ? " В онлайн-режимі звук обробляє OpenAI." : ""))
     ]
     static let start = "Почати"
 

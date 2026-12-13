@@ -7,7 +7,9 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                APIKeySection()
+                if AppFeatures.cloudTranslation {
+                    APIKeySection()
+                }
                 engineSection
                 Section {
                     Toggle(Strings.autoStart, isOn: $settings.autoStartOnAirPods)
@@ -58,20 +60,22 @@ struct SettingsView: View {
 
     private var engineSection: some View {
         Section {
-            Picker(Strings.engineSection, selection: $settings.engine) {
-                Text(Strings.engineRealtime).tag(EngineKind.realtime)
-                Text(Strings.engineOffline).tag(EngineKind.offline)
+            if AppFeatures.cloudTranslation {
+                Picker(Strings.engineSection, selection: $settings.engine) {
+                    Text(Strings.engineRealtime).tag(EngineKind.realtime)
+                    Text(Strings.engineOffline).tag(EngineKind.offline)
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+                Toggle(Strings.autoFallback, isOn: $settings.autoFallbackToOffline)
             }
-            .pickerStyle(.inline)
-            .labelsHidden()
-            Toggle(Strings.autoFallback, isOn: $settings.autoFallbackToOffline)
             if #available(iOS 18.0, *) {
                 OfflinePackagesRow()
             }
         } header: {
-            Text(Strings.engineSection)
+            Text(AppFeatures.cloudTranslation ? Strings.engineSection : Strings.packagesSection)
         } footer: {
-            Text(Strings.engineFooter)
+            Text(AppFeatures.cloudTranslation ? Strings.engineFooter : Strings.packagesFooter)
         }
     }
 }
