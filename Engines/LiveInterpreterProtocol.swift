@@ -12,6 +12,10 @@ enum InterpreterError: Error, Equatable {
     case translationFailed
     case missingVoice
     case emptyReply
+    case replyTooShort
+    case replySilent
+    /// Speech was recorded, but Ukrainian recognition returned nothing. Carries the reason.
+    case replyNotRecognized(String)
 }
 
 enum InterpreterState: Equatable {

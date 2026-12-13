@@ -3,8 +3,9 @@ import AVFoundation
 enum AudioProfile: Equatable {
     /// Continuous listening to German.
     case listening(MicMode)
-    /// Push-to-talk: the user speaks Ukrainian into the AirPods.
-    case replyCapture
+    /// Push-to-talk: the user speaks Ukrainian into the same microphone as for listening.
+    /// In table mode this keeps the route, so recording starts without a Bluetooth switch.
+    case replyCapture(MicMode)
     /// The German reply is played aloud through the iPhone speaker.
     case replySpeaker
 }
@@ -91,7 +92,7 @@ final class AudioPipeline {
     private func configureSession(for profile: AudioProfile) throws {
         let session = AVAudioSession.sharedInstance()
         switch profile {
-        case .listening(.table):
+        case .listening(.table), .replyCapture(.table):
             // A2DP only: the iPhone microphone is used and the AirPods keep full quality.
             try session.setCategory(.playAndRecord, mode: .default, options: [.allowBluetoothA2DP, .defaultToSpeaker])
         case .listening(.pocket):
@@ -99,7 +100,7 @@ final class AudioPipeline {
                 .playAndRecord, mode: .voiceChat,
                 options: [.allowBluetooth, .allowBluetoothA2DP, .defaultToSpeaker]
             )
-        case .replyCapture:
+        case .replyCapture(.pocket):
             try session.setCategory(
                 .playAndRecord, mode: .default,
                 options: [.allowBluetooth, .allowBluetoothA2DP, .defaultToSpeaker]
@@ -123,7 +124,7 @@ final class AudioPipeline {
     private func selectInput(for profile: AudioProfile, session: AVAudioSession) {
         let inputs = session.availableInputs ?? []
         let preferred: AVAudioSessionPortDescription?
-        if profile == .listening(.table) {
+        if profile == .listening(.table) || profile == .replyCapture(.table) {
             preferred = inputs.first { $0.portType == .builtInMic }
         } else {
             preferred = inputs.first { $0.portType == .bluetoothHFP || $0.portType == .bluetoothLE }

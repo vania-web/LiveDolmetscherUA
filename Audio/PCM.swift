@@ -53,6 +53,14 @@ enum PCM {
         return buffer
     }
 
+    /// Why a push-to-talk recording cannot be recognized, or nil if it holds sound.
+    static func recordingProblem(_ buffers: [AVAudioPCMBuffer]) -> InterpreterError? {
+        let seconds = buffers.reduce(0.0) { $0 + Double($1.frameLength) / $1.format.sampleRate }
+        guard seconds >= 0.4 else { return .replyTooShort }
+        guard buffers.contains(where: { level(of: $0) > 0.08 }) else { return .replySilent }
+        return nil
+    }
+
     /// Loudness mapped to 0...1 for the waveform.
     static func level(of buffer: AVAudioPCMBuffer) -> Float {
         let frames = Int(buffer.frameLength)

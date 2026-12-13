@@ -52,7 +52,7 @@ enum Strings {
     static let engineSection = "Двигун перекладу"
     static let engineRealtime = "AI Realtime (OpenAI)"
     static let engineOffline = "Офлайн (на пристрої)"
-    static let engineFooter = "У режимі AI Realtime звук надсилається на сервери OpenAI. Офлайн-переклад потребує iOS 18 та завантажених мовних пакетів."
+    static let engineFooter = "У режимі AI Realtime звук надсилається на сервери OpenAI. Офлайн-переклад потребує iOS 18 та завантажених мовних пакетів. Вашу українську відповідь iPhone може розпізнавати на серверах Apple."
     static let autoFallback = "Переходити в офлайн без зв'язку"
     static let prepareOffline = "Завантажити мовні пакети"
     static let preparingOffline = "Завантаження пакетів…"
@@ -127,6 +127,13 @@ enum Strings {
         case .missingVoice:
             return "Голос не знайдено. Додайте його: Параметри → Доступність → Читання й озвучення → Голоси."
         case .emptyReply: return "Не почув відповіді. Утримуйте кнопку, поки говорите."
+        case .replyTooShort: return "Запис надто короткий. Утримуйте кнопку, поки говорите."
+        case .replySilent: return "Мікрофон не почув голосу. Говоріть голосніше й ближче до мікрофона."
+        case .replyNotRecognized(let detail):
+            return """
+            Не вдалося розпізнати українську (\(detail)). Перевірте інтернет і ввімкніть: \
+            Параметри → Загальні → Клавіатура → Диктування.
+            """
         }
     }
 }

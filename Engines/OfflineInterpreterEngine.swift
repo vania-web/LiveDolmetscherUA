@@ -16,6 +16,7 @@ final class OfflineInterpreterEngine: LiveInterpreterProtocol {
 
     private let context: ContextHint
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "de-DE"))
+    private let replyRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "uk-UA"))
     private let renderer = SpeechRenderer()
     private let request = Locked<SFSpeechAudioBufferRecognitionRequest?>(nil)
 
@@ -70,8 +71,11 @@ final class OfflineInterpreterEngine: LiveInterpreterProtocol {
     }
 
     func translateReply(_ recording: [AVAudioPCMBuffer]) {
+        // Two recognitions at once can cancel each other, so German waits for the reply.
+        suspendRecognition()
         replyTask = Task { [weak self] in
             await self?.performReply(recording)
+            self?.beginRecognition()
             self?.onEvent?(.replyFinished)
         }
     }
@@ -100,6 +104,14 @@ final class OfflineInterpreterEngine: LiveInterpreterProtocol {
                 self?.handleRecognition(currentGeneration, text: text, isFinal: isFinal, failed: failed)
             }
         }
+    }
+
+    private func suspendRecognition() {
+        generation += 1
+        silenceTask?.cancel()
+        request.withLock { $0 = nil }
+        recognitionTask?.cancel()
+        recognitionTask = nil
     }
 
     private func handleRecognition(_ resultGeneration: Int, text: String?, isFinal: Bool, failed: Bool) {
@@ -206,8 +218,12 @@ final class OfflineInterpreterEngine: LiveInterpreterProtocol {
     // MARK: - Reply
 
     private func performReply(_ recording: [AVAudioPCMBuffer]) async {
-        guard let ukrainian = await recognizeUkrainian(recording), !ukrainian.isEmpty else {
-            onEvent?(.failure(.emptyReply, isFatal: false))
+        let ukrainian: String
+        switch await recognizeUkrainian(recording) {
+        case .success(let text):
+            ukrainian = text
+        case .failure(let error):
+            onEvent?(.failure(error, isFatal: false))
             return
         }
         let id = UUID().uuidString
@@ -231,45 +247,66 @@ final class OfflineInterpreterEngine: LiveInterpreterProtocol {
         }
     }
 
-    /// Ukrainian recognition may need the network if iOS has no on-device model for it.
-    private func recognizeUkrainian(_ recording: [AVAudioPCMBuffer]) async -> String? {
-        guard !recording.isEmpty,
-              let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "uk-UA")),
-              recognizer.isAvailable
-        else { return nil }
+    /// Tries the on-device model first, then Apple's servers: iOS can report on-device
+    /// support for a language whose model is not actually installed.
+    private func recognizeUkrainian(_ recording: [AVAudioPCMBuffer]) async -> Result<String, InterpreterError> {
+        if let problem = PCM.recordingProblem(recording) { return .failure(problem) }
+        guard let replyRecognizer, replyRecognizer.isAvailable else {
+            return .failure(.replyNotRecognized("служба зараз недоступна"))
+        }
+        let attempts = replyRecognizer.supportsOnDeviceRecognition ? [true, false] : [false]
+        var reason = "порожній результат"
+        for onDevice in attempts {
+            guard !Task.isCancelled else { break }
+            let outcome = await transcribe(recording, with: replyRecognizer, onDevice: onDevice)
+            if !outcome.text.isEmpty { return .success(outcome.text) }
+            if let failure = outcome.failure { reason = failure }
+        }
+        return .failure(.replyNotRecognized(reason))
+    }
+
+    private func transcribe(
+        _ recording: [AVAudioPCMBuffer], with recognizer: SFSpeechRecognizer, onDevice: Bool
+    ) async -> (text: String, failure: String?) {
         let replyRequest = SFSpeechAudioBufferRecognitionRequest()
-        replyRequest.shouldReportPartialResults = false
-        replyRequest.requiresOnDeviceRecognition = recognizer.supportsOnDeviceRecognition
+        // Partial results are kept in case the final one comes back empty or as an error.
+        replyRequest.shouldReportPartialResults = true
+        replyRequest.requiresOnDeviceRecognition = onDevice
         replyRequest.addsPunctuation = true
         recording.forEach { replyRequest.append($0) }
         replyRequest.endAudio()
 
+        let heard = Locked("")
         let pending = Locked<CheckedContinuation<String?, Never>?>(nil)
-        let finish: (String?) -> Void = { text in
+        let finish: (String?) -> Void = { failure in
             let continuation = pending.withLock { stored -> CheckedContinuation<String?, Never>? in
                 defer { stored = nil }
                 return stored
             }
-            continuation?.resume(returning: text)
+            continuation?.resume(returning: failure)
         }
         let timeout = Task {
-            try? await Task.sleep(nanoseconds: 15_000_000_000)
-            if !Task.isCancelled { finish(nil) }
+            try? await Task.sleep(nanoseconds: 12_000_000_000)
+            if !Task.isCancelled { finish("час очікування минув") }
         }
         defer { timeout.cancel() }
 
         var task: SFSpeechRecognitionTask?
-        let text = await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
+        let failure = await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
             pending.withLock { $0 = continuation }
             task = recognizer.recognitionTask(with: replyRequest) { result, error in
-                if let result, result.isFinal {
-                    finish(result.bestTranscription.formattedString)
-                } else if error != nil {
-                    finish(nil)
+                if let result {
+                    let text = result.bestTranscription.formattedString
+                    if !text.isEmpty { heard.withLock { $0 = text } }
+                    if result.isFinal { finish(nil) }
+                }
+                if let error {
+                    let details = error as NSError
+                    finish("\(details.domain) \(details.code)")
                 }
             }
         }
         task?.cancel()
-        return text
+        return (heard.withLock { $0 }, failure)
     }
 }

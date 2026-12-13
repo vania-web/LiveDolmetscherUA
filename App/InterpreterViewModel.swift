@@ -189,7 +189,7 @@ final class InterpreterViewModel: ObservableObject {
         connection.isRouteOverridden = true
         haptic(.rigid)
         do {
-            try audio.activate(.replyCapture)
+            try audio.activate(.replyCapture(settings.micMode))
             audio.setCaptureEnabled(true)
         } catch {
             present(error)

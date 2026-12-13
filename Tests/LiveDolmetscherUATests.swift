@@ -61,6 +61,17 @@ final class AudioFormatTests: XCTestCase {
         }
     }
 
+    func testReplyRecordingProblems() throws {
+        // One second each at the 24 kHz wire rate.
+        let silence = try XCTUnwrap(PCM.buffer(fromPCM16: Data(count: 48_000)))
+        let samples = [Int16](repeating: 8_000, count: 24_000)
+        let speech = try XCTUnwrap(PCM.buffer(fromPCM16: samples.withUnsafeBufferPointer { Data(buffer: $0) }))
+
+        XCTAssertEqual(PCM.recordingProblem([]), .replyTooShort)
+        XCTAssertEqual(PCM.recordingProblem([silence]), .replySilent)
+        XCTAssertNil(PCM.recordingProblem([silence, speech]))
+    }
+
     func testWAVHeaderSize() {
         let wav = OpenAIREST.wav(pcm16: Data(count: 100))
         XCTAssertEqual(wav.count, 144)
