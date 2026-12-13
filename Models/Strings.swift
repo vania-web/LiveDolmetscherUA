@@ -55,7 +55,7 @@ enum Strings {
     static let engineFooter = "У режимі AI Realtime звук надсилається на сервери OpenAI. Офлайн-переклад потребує iOS 18 та завантажених мовних пакетів. Вашу українську відповідь iPhone може розпізнавати на серверах Apple."
     static let packagesSection = "Мовні пакети"
     static let packagesFooter = "Переклад виконується на iPhone, для цього один раз завантажте мовні пакети. Якщо потрібно, iPhone розпізнає мовлення, зокрема вашу українську відповідь, на серверах Apple."
-    static let autoFallback ="Переходити в офлайн без зв'язку"
+    static let autoFallback = "Переходити в офлайн без зв'язку"
     static let prepareOffline = "Завантажити мовні пакети"
     static let preparingOffline = "Завантаження пакетів…"
     static let offlineReady = "Мовні пакети готові"
