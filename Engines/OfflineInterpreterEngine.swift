@@ -15,7 +15,8 @@ final class OfflineInterpreterEngine: LiveInterpreterProtocol {
     private static let phraseSilence: UInt64 = 900_000_000
 
     private let context: ContextHint
-    private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "de-DE"))
+    private let language: SourceLanguage
+    private let recognizer: SFSpeechRecognizer?
     private let replyRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "uk-UA"))
     private let renderer = SpeechRenderer()
     private let request = Locked<SFSpeechAudioBufferRecognitionRequest?>(nil)
@@ -30,8 +31,10 @@ final class OfflineInterpreterEngine: LiveInterpreterProtocol {
     private var consecutiveFailures = 0
     private var isRunning = false
 
-    init(context: ContextHint) {
+    init(context: ContextHint, language: SourceLanguage) {
         self.context = context
+        self.language = language
+        recognizer = SFSpeechRecognizer(locale: Locale(identifier: language.localeIdentifier))
     }
 
     nonisolated static func requestSpeechPermission() async -> Bool {
@@ -91,7 +94,7 @@ final class OfflineInterpreterEngine: LiveInterpreterProtocol {
         newRequest.shouldReportPartialResults = true
         newRequest.requiresOnDeviceRecognition = recognizer.supportsOnDeviceRecognition
         newRequest.addsPunctuation = true
-        newRequest.contextualStrings = context.germanKeywords
+        newRequest.contextualStrings = context.keywords(for: language)
         request.withLock { $0 = newRequest }
 
         phraseID = UUID().uuidString
@@ -125,10 +128,10 @@ final class OfflineInterpreterEngine: LiveInterpreterProtocol {
                 phraseID = UUID().uuidString
             }
             if phrase.isEmpty {
-                onEvent?(.entryStarted(id: phraseID, direction: .germanToUkrainian))
+                onEvent?(.entryStarted(id: phraseID, direction: .listening(language)))
             }
             phrase = text
-            onEvent?(.source(id: phraseID, direction: .germanToUkrainian, text: text, append: false))
+            onEvent?(.source(id: phraseID, direction: .listening(language), text: text, append: false))
             restartSilenceTimer()
         }
 
@@ -195,9 +198,9 @@ final class OfflineInterpreterEngine: LiveInterpreterProtocol {
         defer { onEvent?(.entryCompleted(id: id)) }
         guard #available(iOS 18.0, *) else { return }
         do {
-            let translated = try await TranslationBroker.shared.translate(text, direction: .germanToUkrainian)
+            let translated = try await TranslationBroker.shared.translate(text, direction: .listening(language))
             guard isRunning else { return }
-            onEvent?(.translation(id: id, direction: .germanToUkrainian, text: translated, append: false))
+            onEvent?(.translation(id: id, direction: .listening(language), text: translated, append: false))
             var isFirst = true
             try await renderer.render(translated, language: "uk-UA") { [weak self] buffer in
                 guard let self, self.isRunning else { return }
@@ -227,15 +230,15 @@ final class OfflineInterpreterEngine: LiveInterpreterProtocol {
             return
         }
         let id = UUID().uuidString
-        onEvent?(.source(id: id, direction: .ukrainianToGerman, text: ukrainian, append: false))
+        onEvent?(.source(id: id, direction: .reply(language), text: ukrainian, append: false))
         guard #available(iOS 18.0, *) else {
             onEvent?(.failure(.translationUnavailableOnThisOS, isFatal: false))
             return
         }
         do {
-            let german = try await TranslationBroker.shared.translate(ukrainian, direction: .ukrainianToGerman)
-            onEvent?(.translation(id: id, direction: .ukrainianToGerman, text: german, append: false))
-            try await renderer.render(german, language: "de-DE") { [weak self] buffer in
+            let reply = try await TranslationBroker.shared.translate(ukrainian, direction: .reply(language))
+            onEvent?(.translation(id: id, direction: .reply(language), text: reply, append: false))
+            try await renderer.render(reply, language: language.localeIdentifier) { [weak self] buffer in
                 self?.onEvent?(.replyAudio(buffer))
             }
             // Let the last buffers hop to the main queue before reporting the end.

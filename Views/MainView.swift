@@ -6,6 +6,7 @@ struct MainView: View {
     var body: some View {
         VStack(spacing: 12) {
             StatusCard()
+            LanguagePicker()
             if let banner = model.banner {
                 BannerView(text: banner) { model.banner = nil }
             }
@@ -65,6 +66,22 @@ struct MainView: View {
         case .idle, .paused, .interrupted: return model.isRunning ? Theme.accent.opacity(0.45) : Theme.accent
         default: return Theme.danger.opacity(0.85)
         }
+    }
+}
+
+/// The language can only be changed while the translation is stopped.
+private struct LanguagePicker: View {
+    @EnvironmentObject private var model: InterpreterViewModel
+    @EnvironmentObject private var settings: AppSettings
+
+    var body: some View {
+        Picker(Strings.languageSection, selection: $settings.language) {
+            ForEach(SourceLanguage.allCases) { language in
+                Text(Strings.languageName(language)).tag(language)
+            }
+        }
+        .pickerStyle(.segmented)
+        .disabled(model.isRunning)
     }
 }
 
@@ -133,12 +150,12 @@ private struct StatusCard: View {
         switch model.phase {
         case .idle: return Strings.statusIdle
         case .starting: return Strings.statusConnecting
-        case .listening: return Strings.statusListening
+        case .listening: return Strings.statusListening(settings.language)
         case .paused: return Strings.statusPaused
         case .reconnecting: return Strings.statusReconnecting
         case .interrupted: return Strings.statusInterrupted
         case .replyRecording: return Strings.replyRecording
-        case .replyProcessing: return Strings.replyProcessing
+        case .replyProcessing: return Strings.replyProcessing(settings.language)
         }
     }
 }
@@ -165,11 +182,12 @@ private struct BannerView: View {
 
 private struct ReplyButton: View {
     @EnvironmentObject private var model: InterpreterViewModel
+    @EnvironmentObject private var settings: AppSettings
     @GestureState private var isPressed = false
 
     var body: some View {
         VStack(spacing: 3) {
-            Label(Strings.replyHold, systemImage: "mic.and.signal.meter")
+            Label(Strings.replyHold(settings.language), systemImage: "mic.and.signal.meter")
                 .font(.headline)
             Text(caption)
                 .font(.caption2)
@@ -209,7 +227,7 @@ private struct ReplyButton: View {
     private var caption: String {
         switch model.phase {
         case .replyRecording: return Strings.replyRecording
-        case .replyProcessing: return Strings.replyProcessing
+        case .replyProcessing: return Strings.replyProcessing(settings.language)
         default: return model.canReply ? Strings.replyHint : Strings.replyNeedsSession
         }
     }

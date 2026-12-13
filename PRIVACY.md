@@ -2,7 +2,7 @@
 
 Оновлено: 13 грудня 2026. [English version below](#privacy-policy-of-dolmetscher-ua).
 
-Dolmetscher UA перекладає розмову з німецької українською та вашу відповідь німецькою.
+Dolmetscher UA перекладає розмову з німецької чи англійської українською, а вашу відповідь мовою співрозмовника.
 
 **Розробник не отримує ваших даних.** У застосунку немає власного сервера, облікових записів, реклами,
 аналітики чи відстеження.
@@ -28,7 +28,7 @@ Dolmetscher UA перекладає розмову з німецької укр�
 
 Updated: 13 December 2026.
 
-Dolmetscher UA translates German speech into Ukrainian and your reply into German.
+Dolmetscher UA translates German or English speech into Ukrainian and your reply into the other person's language.
 
 **The developer receives none of your data.** The app has no server of its own, no accounts, no ads,
 no analytics and no tracking.

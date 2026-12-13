@@ -29,9 +29,9 @@
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Мікрофон потрібен, щоб чути німецьку мову співрозмовника та вашу відповідь і одразу їх перекладати.</string>
+    <string>Мікрофон потрібен, щоб чути співрозмовника та вашу відповідь і одразу їх перекладати.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
-    <string>Розпізнавання мовлення потрібне для перекладу без інтернету: німецька мова перетворюється на текст, по змозі прямо на вашому iPhone.</string>
+    <string>Розпізнавання мовлення потрібне для перекладу без інтернету: мова співрозмовника перетворюється на текст, по змозі прямо на вашому iPhone.</string>
     <key>UIApplicationSceneManifest</key>
     <dict>
         <key>UIApplicationSupportsMultipleScenes</key>

@@ -82,11 +82,11 @@ private struct TranslationWorker: ViewModifier {
             }
             .onAppear {
                 guard configuration == nil else { return }
-                let german = Locale.Language(identifier: "de")
+                let foreign = Locale.Language(identifier: direction.language.code)
                 let ukrainian = Locale.Language(identifier: "uk")
-                configuration = direction == .germanToUkrainian
-                    ? TranslationSession.Configuration(source: german, target: ukrainian)
-                    : TranslationSession.Configuration(source: ukrainian, target: german)
+                configuration = direction.isReply
+                    ? TranslationSession.Configuration(source: ukrainian, target: foreign)
+                    : TranslationSession.Configuration(source: foreign, target: ukrainian)
             }
     }
 }
@@ -96,10 +96,12 @@ extension View {
     @ViewBuilder
     func translationHost() -> some View {
         if #available(iOS 18.0, *) {
-            // Each session needs its own view, so the second one sits on an empty background.
+            // Each session needs its own view, so the others sit on empty backgrounds.
             self
                 .modifier(TranslationWorker(direction: .germanToUkrainian))
                 .background(Color.clear.modifier(TranslationWorker(direction: .ukrainianToGerman)))
+                .background(Color.clear.modifier(TranslationWorker(direction: .englishToUkrainian)))
+                .background(Color.clear.modifier(TranslationWorker(direction: .ukrainianToEnglish)))
         } else {
             self
         }

@@ -83,6 +83,7 @@ struct SettingsView: View {
 /// Downloads the language packs and asks for speech permission ahead of time,
 /// so that the offline engine works later without a connection.
 private struct OfflinePackagesRow: View {
+    @EnvironmentObject private var settings: AppSettings
     @State private var isWorking = false
     @State private var result: String?
 
@@ -97,6 +98,7 @@ private struct OfflinePackagesRow: View {
             }
         }
         .disabled(isWorking)
+        .onChange(of: settings.language) { _, _ in result = nil }
         if let result {
             Text(result)
                 .font(.footnote)
@@ -112,8 +114,8 @@ private struct OfflinePackagesRow: View {
             return
         }
         do {
-            try await TranslationBroker.shared.prepare(.germanToUkrainian)
-            try await TranslationBroker.shared.prepare(.ukrainianToGerman)
+            try await TranslationBroker.shared.prepare(.listening(settings.language))
+            try await TranslationBroker.shared.prepare(.reply(settings.language))
             result = Strings.offlineReady
         } catch {
             result = Strings.message(for: .translationFailed)

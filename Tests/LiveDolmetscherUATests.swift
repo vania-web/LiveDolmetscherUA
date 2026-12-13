@@ -80,6 +80,14 @@ final class AudioFormatTests: XCTestCase {
 }
 
 final class TranscriptTests: XCTestCase {
+    func testDirectionTagsFollowLanguage() {
+        XCTAssertEqual(TranslationDirection.listening(.english).sourceTag, "EN")
+        XCTAssertEqual(TranslationDirection.listening(.german).sourceTag, "DE")
+        XCTAssertEqual(TranslationDirection.reply(.english).targetTag, "EN")
+        XCTAssertEqual(TranslationDirection.reply(.german).sourceTag, "UA")
+        XCTAssertTrue(TranslationDirection.reply(.english).isReply)
+    }
+
     func testMergesStreamingFragmentsInSpeakingOrder() {
         var assembler = TranscriptAssembler()
         assembler.reserve(id: "1", direction: .germanToUkrainian)

@@ -98,7 +98,8 @@ final class InterpreterViewModel: ObservableObject {
             alert = .microphoneDenied
             return
         }
-        let kind = settings.engine
+        // The OpenAI prompts are written for German only.
+        let kind = settings.language == .german ? settings.engine : .offline
         if kind == .offline, await OfflineInterpreterEngine.requestSpeechPermission() == false {
             phase = .idle
             alert = .speechDenied
@@ -370,7 +371,7 @@ final class InterpreterViewModel: ObservableObject {
                 micMode: settings.micMode
             ))
         case .offline:
-            return OfflineInterpreterEngine(context: settings.context)
+            return OfflineInterpreterEngine(context: settings.context, language: settings.language)
         }
     }
 
@@ -454,7 +455,7 @@ final class InterpreterViewModel: ObservableObject {
               isRunning, !phase.isReplying, activeEngine == .realtime
         else { return }
         engine?.stop()
-        let offline = OfflineInterpreterEngine(context: settings.context)
+        let offline = OfflineInterpreterEngine(context: settings.context, language: settings.language)
         attach(offline, kind: .offline)
         if phase != .paused { phase = .starting }
         banner = Strings.switchedToOffline

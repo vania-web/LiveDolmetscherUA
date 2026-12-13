@@ -1,13 +1,42 @@
 import Foundation
 
-enum TranslationDirection: String, Codable {
-    /// The interlocutor's German, translated to Ukrainian.
-    case germanToUkrainian
-    /// The user's push-to-talk reply, translated to German.
-    case ukrainianToGerman
+/// Language of the person the user talks to. The other side is always Ukrainian.
+enum SourceLanguage: String, CaseIterable, Identifiable, Codable {
+    case german
+    case english
 
-    var sourceTag: String { self == .germanToUkrainian ? "DE" : "UA" }
-    var targetTag: String { self == .germanToUkrainian ? "UA" : "DE" }
+    var id: String { rawValue }
+
+    /// Used for speech recognition and for speaking the reply.
+    var localeIdentifier: String { self == .german ? "de-DE" : "en-US" }
+    var code: String { self == .german ? "de" : "en" }
+    var tag: String { self == .german ? "DE" : "EN" }
+}
+
+enum TranslationDirection: String, Codable {
+    /// The interlocutor's speech, translated to Ukrainian.
+    case germanToUkrainian
+    case englishToUkrainian
+    /// The user's push-to-talk reply, translated for the interlocutor.
+    case ukrainianToGerman
+    case ukrainianToEnglish
+
+    static func listening(_ language: SourceLanguage) -> TranslationDirection {
+        language == .german ? .germanToUkrainian : .englishToUkrainian
+    }
+
+    static func reply(_ language: SourceLanguage) -> TranslationDirection {
+        language == .german ? .ukrainianToGerman : .ukrainianToEnglish
+    }
+
+    var isReply: Bool { self == .ukrainianToGerman || self == .ukrainianToEnglish }
+
+    var language: SourceLanguage {
+        self == .germanToUkrainian || self == .ukrainianToGerman ? .german : .english
+    }
+
+    var sourceTag: String { isReply ? "UA" : language.tag }
+    var targetTag: String { isReply ? language.tag : "UA" }
 }
 
 struct TranscriptEntry: Identifiable, Codable, Equatable {

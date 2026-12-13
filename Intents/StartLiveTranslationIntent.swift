@@ -13,7 +13,7 @@ final class LaunchRequests: ObservableObject {
 /// that runs when the AirPods connect.
 struct StartLiveTranslationIntent: AppIntent {
     static var title: LocalizedStringResource = "Почати синхронний переклад"
-    static var description = IntentDescription("Відкриває LiveDolmetscher UA і починає переклад з німецької.")
+    static var description = IntentDescription("Відкриває LiveDolmetscher UA і починає переклад українською.")
     /// Recording can only be started while the app is in the foreground.
     static var openAppWhenRun: Bool = true
 

@@ -57,6 +57,21 @@ enum ContextHint: String, CaseIterable, Identifiable, Codable {
     }
 
     /// Words that help the recognizers with domain vocabulary.
+    func keywords(for language: SourceLanguage) -> [String] {
+        language == .german ? germanKeywords : englishKeywords
+    }
+
+    private var englishKeywords: [String] {
+        switch self {
+        case .general:
+            return []
+        case .medical:
+            return ["referral", "prescription", "health insurance", "sick note", "blood pressure"]
+        case .official:
+            return ["residence permit", "registration", "appeal", "deadline", "benefit"]
+        }
+    }
+
     var germanKeywords: [String] {
         switch self {
         case .general:
@@ -83,11 +98,13 @@ final class AppSettings: ObservableObject {
         static let autoFallback = "autoFallback"
         static let autoStart = "autoStartOnAirPods"
         static let onboarding = "didOnboard"
+        static let language = "sourceLanguage"
     }
 
     private let defaults: UserDefaults
 
     @Published var engine: EngineKind { didSet { defaults.set(engine.rawValue, forKey: Key.engine) } }
+    @Published var language: SourceLanguage { didSet { defaults.set(language.rawValue, forKey: Key.language) } }
     @Published var micMode: MicMode { didSet { defaults.set(micMode.rawValue, forKey: Key.micMode) } }
     @Published var context: ContextHint { didSet { defaults.set(context.rawValue, forKey: Key.context) } }
     @Published var playbackSpeed: Double { didSet { defaults.set(playbackSpeed, forKey: Key.speed) } }
@@ -101,6 +118,7 @@ final class AppSettings: ObservableObject {
         self.defaults = defaults
         let storedEngine = defaults.string(forKey: Key.engine).flatMap(EngineKind.init(rawValue:)) ?? .realtime
         engine = AppFeatures.cloudTranslation ? storedEngine : .offline
+        language = defaults.string(forKey: Key.language).flatMap(SourceLanguage.init(rawValue:)) ?? .german
         micMode = defaults.string(forKey: Key.micMode).flatMap(MicMode.init(rawValue:)) ?? .table
         context = defaults.string(forKey: Key.context).flatMap(ContextHint.init(rawValue:)) ?? .general
         let storedSpeed = defaults.object(forKey: Key.speed) as? Double ?? 1.0

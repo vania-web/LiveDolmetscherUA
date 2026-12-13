@@ -22,17 +22,17 @@
 
 **Назва:** Dolmetscher UA
 
-**Підзаголовок:** Німецька → українська наживо
+**Підзаголовок:** Переклад розмови наживо
 
 **Ключові слова:** переклад,перекладач,німецька,українська,jobcenter,лікар,синхронний,розмова
 
 **Опис:**
 
-> Dolmetscher UA допомагає розуміти німецьку в звичайній розмові.
+> Dolmetscher UA допомагає розуміти німецьку й англійську в звичайній розмові.
 >
 > Покладіть iPhone ближче до співрозмовника, вдягніть навушники й натисніть одну кнопку: переклад звучить
 > українською у вухо, а на екрані видно обидва тексти. Щоб відповісти, утримуйте кнопку, скажіть фразу
-> українською, і iPhone вимовить її німецькою.
+> українською, і iPhone вимовить її мовою співрозмовника.
 >
 > • Переклад на самому iPhone після завантаження мовних пакетів
 > • Теми «Побут», «Лікар» і «Jobcenter» допомагають розпізнавати потрібні слова
@@ -44,16 +44,16 @@
 
 ## Store listing: English
 
-**Subtitle:** German to Ukrainian, live
+**Subtitle:** Live conversation translator
 
 **Keywords:** translate,interpreter,german,ukrainian,conversation,jobcenter,doctor,voice
 
 **Description:**
 
-> Dolmetscher UA helps Ukrainian speakers follow a conversation in German.
+> Dolmetscher UA helps Ukrainian speakers follow a conversation in German or English.
 >
 > Place your iPhone near the other person, put on your headphones and tap one button: you hear Ukrainian
-> and see both texts. To answer, hold the button, speak Ukrainian, and your iPhone says it in German.
+> and see both texts. To answer, hold the button, speak Ukrainian, and your iPhone says it in their language.
 >
 > Translation runs on the iPhone once the language packs are downloaded. Recognizing your Ukrainian reply
 > may need an internet connection. Translations can be wrong, so double-check important details.

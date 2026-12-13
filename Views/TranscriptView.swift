@@ -46,7 +46,7 @@ struct TranscriptRow: View {
             line(tag: entry.direction.sourceTag, text: entry.source, font: .subheadline, color: Theme.muted)
             line(
                 tag: entry.direction.targetTag, text: entry.translation, font: .title2.weight(.semibold),
-                color: entry.direction == .germanToUkrainian ? .white : Theme.accent
+                color: entry.direction.isReply ? Theme.accent : .white
             )
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -19,15 +19,25 @@ enum Strings {
     static let listen = "Слухати / Перекладати"
     static let stop = "Зупинити"
     static let resume = "Продовжити"
-    static let replyHold = "Відповісти німецькою"
+    static let languageSection = "Мова співрозмовника"
+    static func languageName(_ language: SourceLanguage) -> String {
+        language == .german ? "Німецька" : "Англійська"
+    }
+    static func replyHold(_ language: SourceLanguage) -> String {
+        language == .german ? "Відповісти німецькою" : "Відповісти англійською"
+    }
     static let replyHint = "Утримуйте й говоріть українською"
     static let replyRecording = "Говоріть… відпустіть, щоб перекласти"
-    static let replyProcessing = "Перекладаю німецькою…"
+    static func replyProcessing(_ language: SourceLanguage) -> String {
+        language == .german ? "Перекладаю німецькою…" : "Перекладаю англійською…"
+    }
     static let replyNeedsSession = "Спершу натисніть «Слухати»"
     static let emptyTranscript = "Покладіть iPhone ближче до співрозмовника, вдягніть AirPods і натисніть кнопку нижче."
     static let statusIdle = "Готово"
     static let statusConnecting = "З'єднання…"
-    static let statusListening = "Слухаю німецьку"
+    static func statusListening(_ language: SourceLanguage) -> String {
+        language == .german ? "Слухаю німецьку" : "Слухаю англійську"
+    }
     static let statusPaused = "Пауза. Натисніть на ніжку AirPods, щоб продовжити"
     static let statusReconnecting = "Відновлюю зв'язок…"
     static let statusInterrupted = "Пауза: аудіо зайняте іншим застосунком"
@@ -36,7 +46,7 @@ enum Strings {
     static let switchedToOffline = "Немає зв'язку з сервером. Перемкнуто на офлайн-переклад."
 
     // MARK: Lock screen
-    static let nowPlayingListening = "Перекладаю німецьку"
+    static let nowPlayingListening = "Перекладаю розмову"
     static let nowPlayingPaused = "Переклад на паузі"
 
     // MARK: Common
@@ -54,7 +64,7 @@ enum Strings {
     static let engineOffline = "Офлайн (на пристрої)"
     static let engineFooter = "У режимі AI Realtime звук надсилається на сервери OpenAI. Офлайн-переклад потребує iOS 18 та завантажених мовних пакетів. Вашу українську відповідь iPhone може розпізнавати на серверах Apple."
     static let packagesSection = "Мовні пакети"
-    static let packagesFooter = "Переклад виконується на iPhone, для цього один раз завантажте мовні пакети. Якщо потрібно, iPhone розпізнає мовлення, зокрема вашу українську відповідь, на серверах Apple."
+    static let packagesFooter = "Переклад виконується на iPhone, для цього один раз завантажте мовні пакети (окремо для кожної мови співрозмовника). Якщо потрібно, iPhone розпізнає мовлення, зокрема вашу українську відповідь, на серверах Apple."
     static let autoFallback = "Переходити в офлайн без зв'язку"
     static let prepareOffline = "Завантажити мовні пакети"
     static let preparingOffline = "Завантаження пакетів…"
@@ -91,7 +101,7 @@ enum Strings {
     static let tips: [(icon: String, title: String, text: String)] = [
         ("airpodspro", "Вдягніть AirPods", "Переклад звучить лише у ваших навушниках."),
         ("iphone.radiowaves.left.and.right", "Спрямуйте iPhone", "Покладіть телефон на стіл ближче до співрозмовника."),
-        ("mic.badge.plus", "Відповідайте голосом", "Утримуйте «Відповісти німецькою», і iPhone вимовить відповідь уголос."),
+        ("mic.badge.plus", "Відповідайте голосом", "Утримуйте кнопку відповіді, і iPhone вимовить переклад уголос."),
         ("lock.shield", "Поважайте приватність",
          "Попередьте співрозмовника, що розмову перекладає застосунок."
             + (AppFeatures.cloudTranslation ? " В онлайн-режимі звук обробляє OpenAI." : ""))
